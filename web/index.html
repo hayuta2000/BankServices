@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BankServices - Gestion Bancaire</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">Application bancaire</p>
+      <h1>BankServices</h1>
+      <p class="subtitle">Gestion des clients, comptes et opérations bancaires</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Liste des comptes</h2>
+        <p class="panel-hint">Consultez les comptes disponibles et leurs soldes.</p>
+      </div>
+      <div id="comptes-list" class="table-wrap">Chargement...</div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Nouvelle opération</h2>
+        <p class="panel-hint">Réalisez un dépôt, un retrait ou un virement.</p>
+      </div>
+
+      <form id="op-form" class="form-grid">
+        <div class="field">
+          <label for="compte-select">Compte</label>
+          <select id="compte-select" required>
+            <option value="">Chargement des comptes...</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="type-op">Type d'opération</label>
+          <select id="type-op">
+            <option value="DEPOT">Dépôt</option>
+            <option value="RETRAIT">Retrait</option>
+            <option value="VIREMENT">Virement</option>
+          </select>
+        </div>
+
+        <div class="field" id="cible-field">
+          <label for="compte-cible-select">Compte destinataire</label>
+          <select id="compte-cible-select">
+            <option value="">Sélectionner un compte</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="montant">Montant (DA)</label>
+          <input type="number" id="montant" step="0.01" min="0.01" placeholder="Ex: 5000.00" required />
+        </div>
+
+        <div class="field field-full">
+          <label for="description">Description</label>
+          <input type="text" id="description" placeholder="Motif de l'opération" maxlength="120" />
+        </div>
+
+        <button type="submit" class="btn-primary">Exécuter l'opération</button>
+      </form>
+
+      <p id="status-msg" class="status-msg" aria-live="polite"></p>
+    </section>
+
+    <section class="panel panel-full">
+      <div class="panel-header panel-header-row">
+        <div>
+          <h2>Historique des transactions</h2>
+          <p class="panel-hint">Suivi des dernières opérations enregistrées.</p>
+        </div>
+        <button type="button" id="refresh-btn" class="btn-secondary">Actualiser</button>
+      </div>
+      <div id="tx-list" class="table-wrap">Chargement...</div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
