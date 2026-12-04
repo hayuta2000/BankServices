@@ -1,0 +1,12 @@
+﻿bin/
+*.class
+*.log
+hs_err_pid*.log
+replay_pid*.log
+.vscode/
+.DS_Store
+Thumbs.db
+_extract.py
+_make_report.py
+_report.txt
+*.tmp

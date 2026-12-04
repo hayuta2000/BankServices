@@ -1,0 +1,95 @@
+@startuml BankServices_Classes
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+class DatabaseConnection {
+  - {static} URL : String
+  - {static} USER : String
+  - {static} PASSWORD : String
+  - DatabaseConnection()
+  + {static} getConnection() : Connection
+}
+
+class Client {
+  - id : int
+  - nom : String
+  - prenom : String
+  - telephone : String
+  - email : String
+  + getNomComplet() : String
+  + toJson() : String
+}
+
+abstract class CompteBancaire {
+  # id : int
+  # numeroCompte : String
+  # clientId : int
+  # nomClient : String
+  # solde : BigDecimal
+  # dateOuverture : String
+  + deposer(montant : BigDecimal) : void
+  + retirer(montant : BigDecimal) : void
+  + {abstract} peutRetirer(montant : BigDecimal) : boolean
+  + {abstract} getPlafondDisponible() : BigDecimal
+  + {abstract} getTypeCompte() : String
+  + toJson() : String
+}
+
+class CompteCourant {
+  - decouvertAutorise : BigDecimal
+  + peutRetirer(montant : BigDecimal) : boolean
+  + getPlafondDisponible() : BigDecimal
+  + getTypeCompte() : String
+}
+
+class CompteEpargne {
+  - tauxInteret : BigDecimal
+  + peutRetirer(montant : BigDecimal) : boolean
+  + getPlafondDisponible() : BigDecimal
+  + getTypeCompte() : String
+}
+
+class Transaction {
+  - id : int
+  - compteId : int
+  - numeroCompte : String
+  - compteCibleId : Integer
+  - numeroCompteCible : String
+  - typeOperation : String
+  - montant : BigDecimal
+  - fraisSimules : BigDecimal
+  - description : String
+  - dateOperation : String
+  + toJson() : String
+}
+
+class Banque {
+  - nomBanque : String
+  + getAllClients(recherche : String) : List<Client>
+  + ajouterClient(...) : Client
+  + modifierClient(...) : void
+  + getAllComptes() : List<CompteBancaire>
+  + creerCompte(...) : CompteBancaire
+  + effectuerDepot(numeroCompte : String, montant : BigDecimal, description : String) : BigDecimal
+  + effectuerRetrait(numeroCompte : String, montant : BigDecimal, description : String) : BigDecimal
+  + effectuerVirement(source : String, cible : String, montant : BigDecimal, description : String) : void
+  + getTransactions(numeroCompte : String, typeOperation : String, dateDebut : String, dateFin : String) : List<Transaction>
+}
+
+class BankServer {
+  - {static} PORT : int
+  - {static} banque : Banque
+  + {static} main(args : String[]) : void
+}
+
+CompteBancaire <|-- CompteCourant
+CompteBancaire <|-- CompteEpargne
+Client "1" --> "0..*" CompteBancaire : possède
+CompteBancaire "1" --> "0..*" Transaction : opérations
+Banque --> DatabaseConnection : JDBC
+Banque --> Client : gère
+Banque --> CompteBancaire : gère
+Banque --> Transaction : enregistre
+BankServer --> Banque : délègue
+
+@enduml

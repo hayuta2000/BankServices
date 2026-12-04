@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Rapport BankServices - Programming Paradigms</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm 20mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Times New Roman", Georgia, serif; color: #1a1a1a; line-height: 1.55; font-size: 11.5pt; margin: 0; }
+  .cover { border: 2px solid #1f4e79; padding: 28px 28px 24px; margin-bottom: 18px; }
+  .cover-top { text-align: center; border-bottom: 1px solid #b7c9d9; padding-bottom: 18px; margin-bottom: 18px; }
+  .module { font-size: 12pt; letter-spacing: 1px; color: #1f4e79; font-weight: bold; margin: 0 0 10px; text-transform: uppercase; }
+  .title { font-size: 22pt; font-weight: bold; color: #163a5c; margin: 6px 0 8px; }
+  .subtitle { font-size: 11.5pt; color: #444; margin: 0; line-height: 1.6; }
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; margin-top: 6px; font-size: 11pt; }
+  .meta .label { font-weight: bold; color: #1f4e79; }
+  .meta div { padding: 4px 0; border-bottom: 1px dotted #d6dde3; }
+  h2 { font-size: 13.5pt; color: #1f4e79; border-bottom: 1.5px solid #1f4e79; padding-bottom: 4px; margin: 22px 0 10px; }
+  h3 { font-size: 12pt; color: #244a6a; margin: 16px 0 6px; }
+  p { margin: 8px 0; text-align: justify; }
+  ul { margin: 8px 0 10px 20px; padding: 0; }
+  li { margin: 6px 0; text-align: justify; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 10.5pt; }
+  th, td { border: 1px solid #9bb0c2; padding: 8px 9px; vertical-align: top; }
+  th { background: #eaf2f8; color: #163a5c; text-align: left; }
+  .codebox { background: #f6f8fa; border: 1px solid #d5dde5; padding: 10px 12px; font-family: Consolas, "Courier New", monospace; font-size: 9.8pt; white-space: pre-wrap; margin: 10px 0; line-height: 1.5; }
+  .note { background: #f8fbfe; border-left: 4px solid #4a7fa8; padding: 10px 12px; margin: 10px 0; }
+  .footer { margin-top: 26px; padding-top: 10px; border-top: 1px solid #c8d5e0; font-size: 9.5pt; color: #555; text-align: center; }
+  .small { font-size: 10.5pt; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-top">
+    <p class="module">Module : Programming Paradigms</p>
+    <p class="title">RAPPORT DE PROJET : BANKSERVICES</p>
+    <p class="subtitle">Application Web de Gestion Bancaire — Java (HttpServer + JDBC) + MySQL (XAMPP) + Interface Web (HTML / CSS / JavaScript)</p>
+  </div>
+  <div class="meta">
+    <div><span class="label">Étudiante :</span> Arabi Hayat</div>
+    <div><span class="label">Filière / Niveau :</span> Master 1 — GL1</div>
+    <div><span class="label">Groupe :</span> Groupe 01</div>
+    <div><span class="label">Projet :</span> BankServices</div>
+    <div><span class="label">Stack technique :</span> Java, JDBC, MySQL (port 3307), HTML/CSS/JS</div>
+    <div><span class="label">Serveur HTTP :</span> Java HttpServer (port 8080)</div>
+  </div>
+</div>
+
+<h2>1. Introduction et objectifs du projet</h2>
+<p>Le projet <strong>BankServices</strong> a été conçu et développé dans le cadre du module <strong>Programming Paradigms</strong> (Master 1 — GL1, Groupe 01, par Arabi Hayat). L'objectif principal consiste à réaliser une application bancaire complète, fiable et maintenable qui illustre concrètement la complémentarité des grands paradigmes de programmation — <strong>orienté objet (POO)</strong>, <strong>procédural/impératif</strong> et <strong>fonctionnel</strong> — tout en s'appuyant sur une base de données relationnelle MySQL hébergée via XAMPP et une interface web interactive.</p>
+<ul>
+  <li><strong>Architecture légère et maîtrisée :</strong> développement en Java standard (<code>com.sun.net.httpserver.HttpServer</code> et JDBC) sans frameworks lourds, favorisant la clarté architecturale, la transparence des requêtes SQL et la rapidité d'exécution locale.</li>
+  <li><strong>Intégrité financière et précision décimale :</strong> utilisation systématique de <code>BigDecimal</code> avec <code>RoundingMode.HALF_UP</code> et sérialisation JSON fiable via <code>toPlainString()</code> et <code>Locale.US</code> afin d'éviter les imprécisions des nombres flottants.</li>
+  <li><strong>Traçabilité et atomicité des opérations :</strong> gestion des dépôts, retraits et virements inter-comptes avec transactions SQL explicites (<code>commit</code> / <code>rollback</code>) et journalisation complète dans l'historique des transactions.</li>
+  <li><strong>Interface claire et orientée utilisateur :</strong> l'interface web affiche les informations métier utiles (numéro de compte, titulaire, type, solde, opérations) sans exposer les identifiants techniques internes. Les opérations se font par sélection du <strong>numéro de compte</strong>.</li>
+</ul>
+
+<h2>2. Architecture technique et environnement de travail</h2>
+<p>L'application repose sur une architecture locale organisée en trois couches distinctes : une interface web statique servie par le backend Java, une couche métier/d'accès aux données en Java, et une base de données relationnelle MySQL.</p>
+<table>
+  <thead>
+    <tr><th>Couche / Composant</th><th>Technologies &amp; paramètres</th><th>Rôle dans BankServices</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Interface Web (Front-end)</td><td>HTML5, CSS3, JavaScript (Fetch API)</td><td>Affichage des comptes et de l'historique, sélection des comptes par numéro, soumission des opérations (dépôt, retrait, virement) et retour d'état en temps réel.</td></tr>
+    <tr><td>Serveur HTTP (Back-end)</td><td>Java HttpServer (port 8080, UTF-8)</td><td>Distribution des fichiers statiques (<code>web/</code>) et exposition des endpoints JSON (<code>/api/...</code>).</td></tr>
+    <tr><td>Couche métier &amp; JDBC</td><td>Java, JDBC, BigDecimal, Streams</td><td>Application des règles de gestion, mise en œuvre des paradigmes POO/procédural/fonctionnel, transactions SQL et sérialisation JSON.</td></tr>
+    <tr><td>Base de données</td><td>MySQL via XAMPP (port 3307, base <code>bank_services</code>)</td><td>Stockage persistant des clients, comptes (COURANT / EPARGNE) et transactions financières.</td></tr>
+  </tbody>
+</table>
+
+<h2>3. Conception UML et paradigmes de programmation</h2>
+
+<h3>3.1. Modélisation orientée objet (diagramme de classes)</h3>
+<p>La modélisation orientée objet structure le domaine bancaire autour de classes claires et d'une hiérarchie d'héritage (voir <code>diagram_classes.puml</code>) :</p>
+<ul>
+  <li><strong>Client :</strong> représente le titulaire (nom, prénom, téléphone, email) avec sérialisation JSON.</li>
+  <li><strong>CompteBancaire (classe abstraite) :</strong> définit les attributs communs (numéro de compte, client, solde, date d'ouverture), les méthodes concrètes <code>deposer()</code> et <code>retirer()</code>, ainsi que les méthodes abstraites <code>getTypeCompte()</code>, <code>peutRetirer(BigDecimal)</code> et <code>getPlafondDisponible()</code>.</li>
+  <li><strong>CompteCourant :</strong> hérite de <code>CompteBancaire</code> et ajoute <code>decouvertAutorise</code>. Son plafond disponible est <code>solde + découvertAutorise</code>, permettant un découvert contrôlé.</li>
+  <li><strong>CompteEpargne :</strong> hérite de <code>CompteBancaire</code> et ajoute <code>tauxInteret</code>. Il interdit le découvert (retrait limité au solde disponible).</li>
+  <li><strong>Transaction :</strong> encapsule chaque opération enregistrée (numéro de compte, compte lié, type d'opération, montant, frais simulés, description, date).</li>
+  <li><strong>DatabaseConnection, Banque, BankServer :</strong> <code>DatabaseConnection</code> centralise la connexion JDBC (<code>jdbc:mysql://localhost:3307/bank_services</code>) ; <code>Banque</code> orchestre les règles métier et les requêtes SQL ; <code>BankServer</code> expose les routes HTTP sur le port 8080.</li>
+</ul>
+<div class="note"><strong>Remarque de conception :</strong> les identifiants techniques de base de données sont conservés uniquement en interne pour les relations SQL (clés primaires/étrangères). Ils ne sont pas exposés dans les réponses JSON de l'interface ni affichés à l'écran ; l'utilisateur manipule les comptes via leur <strong>numéro de compte</strong>.</div>
+
+<h3>3.2. Paradigme procédural et impératif</h3>
+<p>Dans la classe <code>Banque</code>, l'approche procédurale/impérative est mobilisée pour le contrôle séquentiel des règles et la cohérence des écritures en base :</p>
+<ul>
+  <li><strong>Validation et calcul impératif :</strong> méthodes <code>verifierMontant()</code>, <code>calculerSolde()</code> et <code>calculerTotalOperations()</code> utilisant des boucles et branchements conditionnels pour évaluer les mouvements (DEPOT, VIREMENT_ENTRANT, RETRAIT, VIREMENT_SORTANT).</li>
+  <li><strong>Transactions SQL atomiques :</strong> les opérations <code>effectuerDepot()</code>, <code>effectuerRetrait()</code> et <code>effectuerVirement()</code> désactivent l'auto-validation (<code>setAutoCommit(false)</code>), mettent à jour les soldes, insèrent les lignes dans <code>transactions</code>, puis valident par <code>commit()</code> ou annulent par <code>rollback()</code> en cas d'erreur.</li>
+  <li><strong>Organisation du code :</strong> validation centralisée (<code>validerOperation</code>, <code>normaliserDescription</code>), méthodes utilitaires privées et séparation claire des responsabilités (clients, comptes, opérations, transactions).</li>
+</ul>
+
+<h3>3.3. Paradigme fonctionnel</h3>
+<p>L'approche fonctionnelle est intégrée pour les calculs sans effet de bord et le traitement déclaratif des collections :</p>
+<ul>
+  <li><strong>Fonction pure de simulation des frais :</strong> <code>calculerFraisBancairesPurs(montant, typeOperation)</code> calcule 1 % avec un minimum de 50,00 DA pour <code>RETRAIT</code> et <code>VIREMENT_SORTANT</code>, sans modifier l'état externe.</li>
+  <li><strong>Agrégation par Streams :</strong> <code>calculerTotalFonctionnel()</code> applique <code>filter()</code>, <code>map()</code> et <code>reduce()</code> sur un flux de transactions afin de calculer les totaux de manière déclarative.</li>
+</ul>
+
+<h2>4. Base de données, API HTTP et interface utilisateur</h2>
+
+<h3>4.1. Base de données MySQL (database.sql)</h3>
+<p>La base de données <code>bank_services</code> est configurée sur le port <strong>3307</strong> (XAMPP), avec l'utilisateur <code>root</code> (mot de passe vide) et l'encodage UTF-8. Le script <code>database.sql</code> crée la base, les tables relationnelles (<code>clients</code>, <code>comptes</code>, <code>transactions</code>) et les jeux de données initiaux permettant de tester immédiatement les opérations.</p>
+
+<h3>4.2. Serveur HTTP et points d'accès (BankServer.java)</h3>
+<p><code>BankServer</code> démarre un serveur <code>com.sun.net.httpserver.HttpServer</code> sur le port <strong>8080</strong>. Il sert les fichiers statiques du dossier <code>web/</code> et traite les requêtes API. Les opérations utilisent le <strong>numéro de compte</strong> (et non un identifiant technique affiché) :</p>
+<table>
+  <thead>
+    <tr><th>Méthode</th><th>Endpoint</th><th>Description</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>GET</td><td>/api/clients</td><td>Liste des clients (recherche optionnelle).</td></tr>
+    <tr><td>POST / PUT</td><td>/api/clients</td><td>Ajout / modification d'un client.</td></tr>
+    <tr><td>GET</td><td>/api/comptes</td><td>Liste des comptes (numéro, titulaire, type, solde, date).</td></tr>
+    <tr><td>POST</td><td>/api/comptes</td><td>Création d'un compte.</td></tr>
+    <tr><td>POST</td><td>/api/operations/depot</td><td>Dépôt sur un compte (<code>numeroCompte</code>, montant, description).</td></tr>
+    <tr><td>POST</td><td>/api/operations/retrait</td><td>Retrait depuis un compte (<code>numeroCompte</code>, montant, description).</td></tr>
+    <tr><td>POST</td><td>/api/operations/virement</td><td>Virement (<code>numeroCompteSource</code>, <code>numeroCompteCible</code>, montant, description).</td></tr>
+    <tr><td>GET</td><td>/api/transactions</td><td>Historique des transactions (filtres optionnels).</td></tr>
+  </tbody>
+</table>
+
+<h3>4.3. Interface web (index.html, style.css, app.js)</h3>
+<p>L'interface web est composée de :</p>
+<ul>
+  <li><strong>index.html :</strong> structure de la page (liste des comptes, formulaire de nouvelle opération, historique des transactions). Les champs utilisent des listes déroulantes de comptes identifiés par numéro de compte.</li>
+  <li><strong>style.css :</strong> mise en page responsive, lisible et professionnelle (cartes, tableau, badges de type d'opération, messages d'état).</li>
+  <li><strong>app.js :</strong> appels <code>fetch</code> vers l'API, rendu dynamique des tableaux, validation côté interface, et actualisation après chaque opération.</li>
+</ul>
+<p>Les corrections et améliorations apportées :</p>
+<ul>
+  <li><strong>Suppression des identifiants techniques de l'interface :</strong> aucune colonne/valeur d'ID n'est affichée ; les comptes sont sélectionnés et affichés par <strong>numéro de compte</strong>.</li>
+  <li><strong>Fiabilité du JSON :</strong> <code>BigDecimal.toPlainString()</code> et <code>Locale.US</code> pour éviter les erreurs de format numérique côté navigateur.</li>
+  <li><strong>Code organisé :</strong> méthodes de validation et utilitaires côté Java, logique front-end structurée (rendu, chargement, soumission, gestion des messages).</li>
+  <li><strong>Alignement DOM/API :</strong> cohérence complète entre les champs du formulaire, les routes API et les données affichées.</li>
+</ul>
+
+<h2>5. Procédure d'exécution et vérification</h2>
+<div class="codebox">1. Démarrer MySQL dans XAMPP sur le port 3307 et exécuter database.sql (base bank_services).
+2. Compiler les sources Java :
+   javac -encoding UTF-8 -cp "lib/*" -d bin src\bank\*.java
+3. (Optionnel) Tester la connexion JDBC :
+   java -cp "bin;lib/*" bank.BanqueTest
+4. Lancer le serveur HTTP :
+   java -cp "bin;lib/*" bank.BankServer
+5. Ouvrir le navigateur sur http://localhost:8080</div>
+<p>La vérification fonctionnelle confirme : l'affichage des comptes sans identifiants techniques, l'exécution des dépôts/retraits/virements par numéro de compte, la mise à jour des soldes, le refus des opérations invalides (montant invalide, solde insuffisant, comptes identiques pour un virement), et l'enregistrement de chaque mouvement dans l'historique.</p>
+
+<h2>6. Structure du projet (source GitHub)</h2>
+<div class="codebox">BankServices/
+├── src/bank/                 # Code source Java (modèle, métier, serveur)
+│   ├── BankServer.java
+│   ├── Banque.java
+│   ├── Client.java
+│   ├── CompteBancaire.java
+│   ├── CompteCourant.java
+│   ├── CompteEpargne.java
+│   ├── DatabaseConnection.java
+│   ├── Main.java
+│   └── Transaction.java
+├── web/                      # Interface web
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
+├── lib/                      # Dépendance JDBC (MySQL Connector/J)
+├── database.sql              # Script de création de la base et données initiales
+├── diagram_classes.puml      # Diagramme de classes UML
+├── README.md                 # Documentation du projet
+├── .gitignore                # Fichiers à exclure du dépôt
+└── Rapport_BankServices_Programming_Paradigms.pdf</div>
+
+<h2>7. Conclusion</h2>
+<p>Le projet BankServices répond aux objectifs du module <strong>Programming Paradigms</strong> en réunissant modélisation UML, conception orientée objet, logique procédurale transactionnelle, fonctions pures et Streams, persistance MySQL sur le port 3307 et interface web réactive. L'interface a été rendue plus claire en supprimant l'affichage des identifiants techniques et en utilisant les numéros de compte pour les opérations. L'ensemble des composants est structuré, testé localement et prêt pour la remise académique ainsi que le versionnement sur GitHub.</p>
+
+<div class="footer">
+  Arabi Hayat — Master 1 GL1 — Groupe 01 — BankServices — Module : Programming Paradigms
+</div>
+
+</body>
+</html>
